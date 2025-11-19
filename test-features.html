@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quill Features Test</title>
+    <link href="packages/quill/dist/quill.snow.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .toolbar {
+            margin-bottom: 20px;
+        }
+        .ql-flowchart-container {
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            margin: 10px 0;
+            position: relative;
+            min-height: 300px;
+        }
+        .ql-flowchart-svg {
+            width: 100%;
+            height: 100%;
+        }
+        .ql-flowchart-node {
+            position: absolute;
+            cursor: move;
+        }
+        .ql-comment {
+            background-color: #FFF3E0;
+            border-bottom: 1px dashed #FFB74D;
+        }
+        .test-section {
+            margin: 40px 0;
+            padding: 20px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+        }
+        .btn {
+            margin: 5px;
+            padding: 8px 16px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quill Features Test</h1>
+
+        <div class="test-section">
+            <h2>1. Flowchart/ Mind Map Test</h2>
+            <div id="editor-container"></div>
+            <div class="toolbar">
+                <button class="btn" onclick="addFlowchart()">Add Flowchart</button>
+                <button class="btn" onclick="addMindMap()">Add Mind Map</button>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>2. Comment System Test</h2>
+            <p>Select some text in the editor above and add a comment:</p>
+            <button class="btn" onclick="addComment()">Add Comment</button>
+            <button class="btn" onclick="showComments()">Show Comments</button>
+        </div>
+
+        <div class="test-section">
+            <h2>3. Collaboration Test</h2>
+            <div id="collab-container">
+                <h3>User 1 (Local)</h3>
+                <div id="collab-editor-1"></div>
+            </div>
+            <div id="collab-container">
+                <h3>User 2 (Remote)</h3>
+                <div id="collab-editor-2"></div>
+            </div>
+            <button class="btn" onclick="simulateCollab()">Simulate Collaboration</button>
+        </div>
+    </div>
+
+    <script src="packages/quill/dist/quill.js"></script>
+    <script>
+        // Initialize main editor
+        const quill = new Quill('#editor-container', {
+            theme: 'snow',
+            modules: {
+                toolbar: {
+                    container: [
+                        ['bold', 'italic', 'underline', 'strike'],
+                        ['link', 'image', 'video', 'formula'],
+                        [{ 'header': 1 }, { 'header': 2 }],
+                        [{ 'list': 'ordered'}, { 'list': 'bullet' }],
+                        [{ 'script': 'sub'}, { 'script': 'super' }],
+                        [{ 'color': [] }, { 'background': [] }],
+                        [{ 'font': [] }],
+                        [{ 'align': [] }],
+                        ['clean']
+                    ],
+                },
+                comments: true,
+                collaboration: true
+            }
+        });
+
+        // Add flowchart
+        function addFlowchart() {
+            const flowchartData = {
+                nodes: [
+                    { id: '1', label: 'Start', x: 50, y: 50 },
+                    { id: '2', label: 'Process 1', x: 200, y: 50 },
+                    { id: '3', label: 'Process 2', x: 200, y: 150 },
+                    { id: '4', label: 'End', x: 350, y: 100 },
+                ],
+                edges: [
+                    { from: '1', to: '2' },
+                    { from: '2', to: '3' },
+                    { from: '3', to: '4' },
+                ]
+            };
+            const index = quill.getSelection()?.index || quill.getLength();
+            quill.insertEmbed(index, 'flowchart', flowchartData);
+        }
+
+        // Add mind map (simplified as flowchart)
+        function addMindMap() {
+            const mindMapData = {
+                nodes: [
+                    { id: '1', label: 'Main Topic', x: 400, y: 50 },
+                    { id: '2', label: 'Subtopic 1', x: 200, y: 150 },
+                    { id: '3', label: 'Subtopic 2', x: 600, y: 150 },
+                    { id: '4', label: 'Detail 1', x: 100, y: 250 },
+                    { id: '5', label: 'Detail 2', x: 700, y: 250 },
+                ],
+                edges: [
+                    { from: '1', to: '2' },
+                    { from: '1', to: '3' },
+                    { from: '2', to: '4' },
+                    { from: '3', to: '5' },
+                ]
+            };
+            const index = quill.getSelection()?.index || quill.getLength();
+            quill.insertEmbed(index, 'flowchart', mindMapData);
+        }
+
+        // Add comment
+        function addComment() {
+            const range = quill.getSelection();
+            if (!range || range.length === 0) {
+                alert('Please select some text first!');
+                return;
+            }
+            const content = prompt('Enter your comment:');
+            if (content) {
+                quill.formatText(range.index, range.length, 'comment', {
+                    author: 'Test User',
+                    content: content,
+                    createdAt: Date.now(),
+                    replies: []
+                });
+            }
+        }
+
+        // Show comments
+        function showComments() {
+            const contents = quill.getContents();
+            const comments = [];
+            contents.ops.forEach((op, index) => {
+                if (op.attributes?.comment) {
+                    comments.push({
+                        index,
+                        length: op.insert.length || 0,
+                        comment: op.attributes.comment
+                    });
+                }
+            });
+            console.log('Comments:', comments);
+            alert(`Found ${comments.length} comments`);
+        }
+
+        // Collaboration test
+        const collabEditor1 = new Quill('#collab-editor-1', {
+            theme: 'snow',
+            modules: {
+                collaboration: {
+                    user: 'user1'
+                }
+            }
+        });
+
+        const collabEditor2 = new Quill('#collab-editor-2', {
+            theme: 'snow',
+            modules: {
+                collaboration: {
+                    user: 'user2'
+                }
+            }
+        });
+
+        // Simulate collaboration
+        function simulateCollab() {
+            // User 1 types something
+            const text = `Hello from User ${Math.random() > 0.5 ? '1' : '2'}: ${Date.now()}\n`;
+            const editor = Math.random() > 0.5 ? collabEditor1 : collabEditor2;
+            editor.insertText(editor.getLength(), text);
+        }
+
+        // Connect the two editors
+        collabEditor1.on(Quill.events.TEXT_CHANGE, (delta, oldDelta, source) => {
+            if (source === Quill.sources.USER) {
+                collabEditor2.updateContents(delta, Quill.sources.API);
+            }
+        });
+
+        collabEditor2.on(Quill.events.TEXT_CHANGE, (delta, oldDelta, source) => {
+            if (source === Quill.sources.USER) {
+                collabEditor1.updateContents(delta, Quill.sources.API);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -34,12 +34,16 @@ import Underline from './formats/underline.js';
 import Formula from './formats/formula.js';
 import Image from './formats/image.js';
 import Video from './formats/video.js';
+import Flowchart from './formats/flowchart.js';
+import Comment from './formats/comment.js';
 
 import CodeBlock, { Code as InlineCode } from './formats/code.js';
 
 import Syntax from './modules/syntax.js';
 import Table from './modules/table.js';
 import Toolbar from './modules/toolbar.js';
+import Comments from './modules/comments.js';
+import Collaboration from './modules/collaboration.js';
 
 import Icons from './ui/icons.js';
 import Picker from './ui/picker.js';
@@ -98,10 +102,14 @@ Quill.register(
     'formats/formula': Formula,
     'formats/image': Image,
     'formats/video': Video,
+    'formats/flowchart': Flowchart,
+    'formats/comment': Comment,
 
     'modules/syntax': Syntax,
     'modules/table': Table,
     'modules/toolbar': Toolbar,
+    'modules/comments': Comments,
+    'modules/collaboration': Collaboration,
 
     'themes/bubble': BubbleTheme,
     'themes/snow': SnowTheme,
